@@ -2,7 +2,9 @@
 import cors from "cors";
 import connectDB from "./DB/connecion.js";
 import userRouter from "./modules/user/user.controller.js";
-import moodRouter from "./modules/Mood/Mood.controller.js";
+import notesRouter from "./modules/Notes/Notes.controller.js";
+
+
 
 export const bootstrap = async (express, app) => {
   app.use(cors());
@@ -11,7 +13,8 @@ export const bootstrap = async (express, app) => {
   await connectDB();
 
   app.use("/user", userRouter);
-  app.use("/mood", moodRouter);
+   app.use("/notes", notesRouter);
+ 
   (cors({
     origin: [
       "http://localhost:3000",

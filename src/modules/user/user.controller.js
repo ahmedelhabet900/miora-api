@@ -1,31 +1,4 @@
-// import { Router } from "express";
 
-// import * as userservice from "./user.service.js";
-// import { authMiddleware } from "../../middleware/auth.middleware.js";
-// import isAuthorized from "../../middleware/authorization.middelware.js";
-// import { validate } from "../../middleware/validation.middleware.js";
-// import {
-//   RegisterSchema,
-//   LoginSchema,
-//   forgotPasswordSchema,
-//   resetPasswordSchema,
-//   refreshTokenSchema,
-// } from "./user.Schema.js";
-
-
-// const userRouter = Router();
-
-// userRouter.post("/Register", validate(RegisterSchema), userservice.Register);
-// userRouter.post("/verify-otp", userservice.verifyOtp);
-// userRouter.post("/resend-otp", userservice.resendOtp);
-// userRouter.post("/login", validate(LoginSchema), userservice.login);
-// userRouter.get("/profile", authMiddleware, userservice.profile);
-// userRouter.delete(
-//   "/deletUser/:id",
-//   authMiddleware,
-//   isAuthorized("userRole.admin"),
-//   userservice.deleteUser,
-// );
 
 import { Router } from "express";
 

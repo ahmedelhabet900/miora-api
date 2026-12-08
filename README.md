@@ -1,3 +1,7 @@
+![Miora landing page](docs/preview.png)
+
+*The Miora app, the front end this API serves.*
+
 # Miora API
 
 The REST API behind [Miora](https://miora-smoky.vercel.app/), an Arabic-language web app that helps university students understand addiction and look after their mental health.

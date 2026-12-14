@@ -155,6 +155,6 @@ export const activity = asyncHandler(async (req, res) =>
 
 // ---- image upload (Cloudinary) ----
 export const uploadImage = asyncHandler(async (req, res) => {
-  const url = await uploadImageFile(req.file, "miora/articles");
+  const { url } = await uploadImageFile(req.file, "miora/articles");
   return res.status(201).json({ url });
 });

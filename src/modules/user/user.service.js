@@ -6,7 +6,7 @@ import OTP from "../../DB/models/otp.model.js";
 import CryptoJS from "crypto-js";
 import sendEmail from "../../utils/sendEmail.js";
 import { asyncHandler } from "../../utils/asyncHandler.js";
-import { uploadImageFile } from "../../utils/cloudinary.js";
+import { deleteImage, uploadImageFile } from "../../utils/cloudinary.js";
 import jwt from "jsonwebtoken";
 
 export const Register = asyncHandler(async (req, res, next) => {
@@ -212,8 +212,14 @@ export const profile = async (req, res) => {
 };
 
 export const uploadAvatar = asyncHandler(async (req, res) => {
-  const url = await uploadImageFile(req.file, "miora/avatars");
-  await User.updateOne({ _id: req.user._id }, { avatar: url });
+  const { url, publicId } = await uploadImageFile(req.file, "miora/avatars");
+  // Save the new picture first, then delete the old one so the user never ends up without a picture.
+  const previous = await User.findByIdAndUpdate(req.user._id, { avatar: url, avatarPublicId: publicId }).select(
+    "+avatarPublicId",
+  );
+  if (previous?.avatarPublicId && previous.avatarPublicId !== publicId) {
+    await deleteImage(previous.avatarPublicId);
+  }
   return res.status(200).json({ success: true, message: "Avatar updated", url });
 });
 

@@ -3,6 +3,7 @@ import mongoose from "mongoose";
 const VideoSchema = new mongoose.Schema(
   {
     title: { type: String, required: true, trim: true, maxlength: 200 },
+    slug: { type: String, trim: true, unique: true, sparse: true }, // keeps the old public URLs of seeded content
     source: { type: String, trim: true, maxlength: 100, default: "" },
     videoId: { type: String, required: true, trim: true, maxlength: 20 },
     topic: { type: String, trim: true, maxlength: 100, default: "" },

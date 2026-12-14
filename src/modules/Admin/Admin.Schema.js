@@ -9,7 +9,7 @@ const articleFields = {
   description: joi.string().trim().allow("").max(1000),
   category: joi.string().trim().allow("").max(100),
   readTime: joi.number().integer().min(1).max(120),
-  image: joi.string().trim().allow("").uri({ scheme: ["https"] }).max(500),
+  image: joi.string().trim().allow("").pattern(/^(https:\/\/|\/images\/)/).max(500), // uploaded URL or a bundled /images path
   status,
   content: joi.array().max(100).items(
     joi

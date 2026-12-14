@@ -1,15 +1,14 @@
 import { Router } from "express";
-import multer from "multer";
 
 import * as admin from "./Admin.service.js";
 import { authMiddleware } from "../../middleware/auth.middleware.js";
 import isAuthorized from "../../middleware/authorization.middleware.js";
 import { validate } from "../../middleware/validation.middleware.js";
+import { imageUpload } from "../../middleware/upload.middleware.js";
 import { userRole } from "../../utils/roles.js";
 import { idSchema, schemas, updateMessageSchema, updateUserSchema } from "./Admin.Schema.js";
 
 const adminRouter = Router();
-const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 5 * 1024 * 1024, files: 1 } });
 
 adminRouter.use(authMiddleware, isAuthorized(userRole.admin));
 
@@ -35,6 +34,6 @@ adminRouter.delete("/messages/:id", validate(idSchema), admin.removeMessage);
 
 adminRouter.get("/stats", admin.stats);
 adminRouter.get("/activity", admin.activity);
-adminRouter.post("/upload", upload.single("image"), admin.uploadImage);
+adminRouter.post("/upload", imageUpload, admin.uploadImage);
 
 export default adminRouter;

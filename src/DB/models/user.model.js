@@ -46,6 +46,15 @@ export const UserSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
+    avatar: {
+      type: String,
+      default: "",
+    },
+    avatarPublicId: {
+      type: String,
+      default: "",
+      select: false, // internal: used to delete the old picture when it changes
+    },
     isSuspended: {
       type: Boolean,
       default: false,

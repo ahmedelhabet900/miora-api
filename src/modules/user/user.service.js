@@ -172,6 +172,9 @@ export const login = asyncHandler(async (req, res, next) => {
   if (!user.isActive) {
     return next(new Error("User is not active"));
   }
+  if (user.isSuspended) {
+    return next(new Error("Account is suspended", { cause: 403 }));
+  }
   const access_token = jwt.sign(
     { id: user._id },
     process.env.ACCESS_JWT_SECRET,

@@ -1,6 +1,6 @@
 import Note from "../../DB/models/Notes.model.js";
 import { asyncHandler } from "../../utils/asyncHandler.js";
-import { encryptText, decryptText } from "../../utils/encryption.js";
+import { encryptText, decryptText } from "../../utils/Encryption.js";
 
 const MAX_NOTES = 200;
 const NOTE_LIFETIME_DAYS = 365;

@@ -1,4 +1,3 @@
-import { createHash } from "node:crypto";
 import Article from "../../DB/models/Article.model.js";
 import Video from "../../DB/models/Video.model.js";
 import Faq from "../../DB/models/Faq.model.js";
@@ -6,6 +5,7 @@ import ContactMessage from "../../DB/models/ContactMessage.model.js";
 import Activity from "../../DB/models/Activity.model.js";
 import User from "../../DB/models/user.model.js";
 import { asyncHandler } from "../../utils/asyncHandler.js";
+import { uploadImageFile } from "../../utils/cloudinary.js";
 import { schemas } from "./Admin.Schema.js";
 
 const crudModels = {
@@ -153,39 +153,8 @@ export const activity = asyncHandler(async (req, res) =>
   res.json(await Activity.find().sort({ createdAt: -1 }).limit(10).lean()),
 );
 
-// ---- image upload (Cloudinary, signed REST call: no SDK needed) ----
-const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
-
-// Cloudinary signature: sha1 of sorted "k=v&k=v" params + api secret.
-export const signParams = (params, secret) =>
-  createHash("sha1")
-    .update(
-      Object.entries(params)
-        .sort(([a], [b]) => (a < b ? -1 : 1))
-        .map(([k, v]) => `${k}=${v}`)
-        .join("&") + secret,
-    )
-    .digest("hex");
-
+// ---- image upload (Cloudinary) ----
 export const uploadImage = asyncHandler(async (req, res) => {
-  if (!IMAGE_TYPES.includes(req.file?.mimetype)) {
-    return res.status(400).json({ success: false, message: "الصورة مطلوبة (jpeg أو png أو webp)" });
-  }
-  const { CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, CLOUDINARY_API_SECRET } = process.env;
-  const params = { folder: "miora/articles", timestamp: Math.floor(Date.now() / 1000) };
-  const form = new FormData();
-  form.append("file", new Blob([req.file.buffer], { type: req.file.mimetype }));
-  form.append("api_key", CLOUDINARY_API_KEY);
-  form.append("signature", signParams(params, CLOUDINARY_API_SECRET));
-  for (const [k, v] of Object.entries(params)) form.append(k, v);
-
-  const response = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`, {
-    method: "POST",
-    body: form,
-  });
-  const data = await response.json();
-  if (!response.ok) {
-    return res.status(502).json({ success: false, message: data.error?.message || "Image upload failed" });
-  }
-  return res.status(201).json({ url: data.secure_url });
+  const url = await uploadImageFile(req.file, "miora/articles");
+  return res.status(201).json({ url });
 });

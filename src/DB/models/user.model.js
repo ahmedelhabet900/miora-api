@@ -46,6 +46,10 @@ export const UserSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
+    avatar: {
+      type: String,
+      default: "",
+    },
     isSuspended: {
       type: Boolean,
       default: false,

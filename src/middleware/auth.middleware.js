@@ -21,6 +21,12 @@ export const authMiddleware = async (req, res, next) => {
         .json({ success: false, message: "User not found" });
     }
 
+    if (user.isSuspended) {
+      return res
+        .status(403)
+        .json({ success: false, message: "Account is suspended" });
+    }
+
     req.user = user;
     next();
   } catch (error) {

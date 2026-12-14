@@ -225,6 +225,13 @@ export const forgotPassword = asyncHandler(async (req, res, next) => {
     return res.status(400).json({ success: false, message: "User not found" });
   }
   const otp = Randomstring.generate({ length: 6, charset: "numeric" });
+  await OTP.deleteMany({ email, type: "reset" });
+  await OTP.create({
+    email,
+    otp,
+    type: "reset",
+    expiresAt: new Date(Date.now() + 5 * 60 * 1000),
+  });
   await sendEmail(email, "Reset Password", otp);
   return res
     .status(200)
@@ -238,8 +245,17 @@ export const resetPassword = asyncHandler(async (req, res, next) => {
     return res.status(400).json({ success: false, message: "User not found" });
   }
 
-  user.password = hash({ plantext: password, salt: 8 });
+  const otpRecord = await OTP.findOne({ email, type: "reset" });
+  if (!otpRecord || otpRecord.otp !== otp) {
+    return res
+      .status(400)
+      .json({ success: false, message: "Wrong or expired OTP" });
+  }
+
+  // The model's pre-save hook hashes the password; hashing here too stored a double hash.
+  user.password = password;
   await user.save();
+  await OTP.deleteMany({ email, type: "reset" });
   return res
     .status(200)
     .json({ success: true, message: "Password reset successfully" });

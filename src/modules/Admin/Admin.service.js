@@ -1,5 +1,4 @@
-import { randomUUID } from "node:crypto";
-import { PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
+import { createHash } from "node:crypto";
 import Article from "../../DB/models/Article.model.js";
 import Video from "../../DB/models/Video.model.js";
 import Faq from "../../DB/models/Faq.model.js";
@@ -154,27 +153,39 @@ export const activity = asyncHandler(async (req, res) =>
   res.json(await Activity.find().sort({ createdAt: -1 }).limit(10).lean()),
 );
 
-// ---- image upload (S3) ----
-const IMAGE_TYPES = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
-let s3;
+// ---- image upload (Cloudinary, signed REST call: no SDK needed) ----
+const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
+
+// Cloudinary signature: sha1 of sorted "k=v&k=v" params + api secret.
+export const signParams = (params, secret) =>
+  createHash("sha1")
+    .update(
+      Object.entries(params)
+        .sort(([a], [b]) => (a < b ? -1 : 1))
+        .map(([k, v]) => `${k}=${v}`)
+        .join("&") + secret,
+    )
+    .digest("hex");
 
 export const uploadImage = asyncHandler(async (req, res) => {
-  const ext = IMAGE_TYPES[req.file?.mimetype];
-  if (!ext) {
+  if (!IMAGE_TYPES.includes(req.file?.mimetype)) {
     return res.status(400).json({ success: false, message: "الصورة مطلوبة (jpeg أو png أو webp)" });
   }
-  const { S3_BUCKET, AWS_REGION, S3_PUBLIC_URL } = process.env;
-  s3 ??= new S3Client({ region: AWS_REGION });
-  const key = `articles/${randomUUID()}.${ext}`;
-  await s3.send(
-    new PutObjectCommand({
-      Bucket: S3_BUCKET,
-      Key: key,
-      Body: req.file.buffer,
-      ContentType: req.file.mimetype,
-      CacheControl: "public, max-age=31536000, immutable",
-    }),
-  );
-  const base = S3_PUBLIC_URL || `https://${S3_BUCKET}.s3.${AWS_REGION}.amazonaws.com`;
-  return res.status(201).json({ url: `${base}/${key}` });
+  const { CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, CLOUDINARY_API_SECRET } = process.env;
+  const params = { folder: "miora/articles", timestamp: Math.floor(Date.now() / 1000) };
+  const form = new FormData();
+  form.append("file", new Blob([req.file.buffer], { type: req.file.mimetype }));
+  form.append("api_key", CLOUDINARY_API_KEY);
+  form.append("signature", signParams(params, CLOUDINARY_API_SECRET));
+  for (const [k, v] of Object.entries(params)) form.append(k, v);
+
+  const response = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`, {
+    method: "POST",
+    body: form,
+  });
+  const data = await response.json();
+  if (!response.ok) {
+    return res.status(502).json({ success: false, message: data.error?.message || "Image upload failed" });
+  }
+  return res.status(201).json({ url: data.secure_url });
 });

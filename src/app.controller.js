@@ -5,6 +5,7 @@ import userRouter from "./modules/user/user.controller.js";
 import notesRouter from "./modules/Notes/Notes.controller.js";
 import adminRouter from "./modules/Admin/Admin.controller.js";
 import contactRouter from "./modules/Contact/Contact.controller.js";
+import contentRouter from "./modules/Content/Content.controller.js";
 
 
 
@@ -18,6 +19,7 @@ export const bootstrap = async (express, app) => {
    app.use("/notes", notesRouter);
   app.use("/admin", adminRouter);
   app.use("/contact", contactRouter);
+  app.use("/", contentRouter);
  
   (cors({
     origin: [
